@@ -2,6 +2,7 @@ from typing import List, Optional
 
 from fastapi import APIRouter, HTTPException, Query
 
+from py_app.errors import CustomError
 from py_app.models.item import Item
 from py_app.stores.items import items_db
 
@@ -11,6 +12,8 @@ router = APIRouter(prefix="/items", tags=["Items"])
 @router.post("", response_model=Item, status_code=201)
 def create_item(item: Item):
     item.gen_id()
+    if item.id in items_db:
+        raise CustomError(message="Item id already exists")
     items_db[item.id] = item
     return item
 
